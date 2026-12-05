@@ -7,6 +7,7 @@
   const photos = [...board.querySelectorAll('.album-photo')];
   const details = document.querySelector('.album-details');
   const compact = window.matchMedia('(max-width: 600px)');
+  const touchLayout = window.matchMedia('(hover: none) and (pointer: coarse)');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let hovered = null;
   let focused = null;
@@ -90,8 +91,16 @@
       ? enlargedImage.naturalWidth / enlargedImage.naturalHeight
       : enlargedImage.width / enlargedImage.height;
     const visibleWidth = Math.min(bounds.width, bounds.height * ratio);
-    const left = bounds.left + (bounds.width - visibleWidth) / 2;
-    const right = left + visibleWidth;
+    let left = bounds.left + (bounds.width - visibleWidth) / 2;
+    let right = left + visibleWidth;
+
+    // Widen invisible navigation targets on touch-first screens only.
+    if (touchLayout.matches && (!event.pointerType || event.pointerType === 'touch')) {
+      const area = overlay.getBoundingClientRect();
+      const targetWidth = Math.min(44, area.width / 4);
+      left = Math.max(left, area.left + targetWidth);
+      right = Math.min(right, area.right - targetWidth);
+    }
     if (event.clientX < left) cyclePhoto(-1);
     else if (event.clientX > right) cyclePhoto(1);
     else closePhoto();
