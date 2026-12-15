@@ -316,9 +316,25 @@ body.photo-open { overflow: hidden; }
   outline: none;
   cursor: zoom-out;
 }
-@media (hover: none) and (pointer: coarse) and (max-width: 600px),
-       (hover: none) and (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
-  .photo-overlay { touch-action: pan-y pinch-zoom; }
+.photo-strip {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  padding-block: inherit;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.photo-strip::-webkit-scrollbar { display: none; }
+.photo-slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
 }
 .photo-overlay[open] { display: flex; align-items: center; justify-content: center; }
 .photo-overlay::backdrop {
@@ -326,7 +342,7 @@ body.photo-open { overflow: hidden; }
   animation: camera-fade-in 650ms ease-in-out both;
 }
 .photo-overlay.is-closing::backdrop { animation: camera-fade-out 550ms ease-in-out both; }
-.photo-overlay > img {
+.photo-overlay > img, .photo-slide img {
   display: block;
   width: auto;
   height: auto;
@@ -336,7 +352,9 @@ body.photo-open { overflow: hidden; }
   cursor: zoom-out;
   animation: photo-reveal 750ms cubic-bezier(.4, 0, .2, 1) both;
 }
+.photo-slide img { animation: none; }
 .overlay-details {
+  z-index: 1;
   position: absolute;
   top: 24px;
   left: 24px;
@@ -357,7 +375,7 @@ body.photo-open { overflow: hidden; }
 @media (max-width: 600px) {
   .photo-overlay { padding: 80px 12px 24px; }
   .overlay-details { top: 16px; gap: 8px 16px; }
-  .photo-overlay > img { max-width: 94vw; max-height: 76svh; }
+  .photo-overlay > img, .photo-slide img { max-width: 94vw; max-height: 76svh; }
 }
 @media (prefers-reduced-motion: reduce) {
   .album-board, .album-header { transition: none; }

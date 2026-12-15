@@ -50,24 +50,91 @@
   touchLayout.addEventListener('change', resetHeader);
   window.addEventListener('pageshow', resetHeader);
 
+  // Keep the current photo between two previews so native scroll snapping
+  // can follow the finger, settle, and wrap at either end of the album.
+  const strip = document.createElement('div');
+  strip.className = 'photo-strip';
+  const slides = [-1, 0, 1].map(offset => {
+    const slide = document.createElement('div');
+    slide.className = 'photo-slide';
+    if (offset) {
+      slide.setAttribute('aria-hidden', 'true');
+      slide.append(new Image());
+    }
+    strip.append(slide);
+    return slide;
+  });
+
+  function configureStrip() {
+    const mobile = touchLayout.matches && phoneLayout.matches;
+    if (mobile && !strip.isConnected) {
+      slides[1].append(enlargedImage);
+      overlay.append(strip);
+    } else if (!mobile && strip.isConnected) {
+      overlay.append(enlargedImage);
+      strip.remove();
+    }
+    if (mobile && enlargedPhoto && overlay.open) refreshStrip();
+  }
+
+  function neighbor(direction) {
+    const index = photos.indexOf(enlargedPhoto);
+    return photos[(index + direction + photos.length) % photos.length];
+  }
+
+  function refreshStrip() {
+    for (const offset of [-1, 1]) {
+      const original = neighbor(offset).querySelector('img');
+      const preview = slides[1 + offset].firstElementChild;
+      preview.width = Number(original.getAttribute('width'));
+      preview.height = Number(original.getAttribute('height'));
+      preview.style.width = preview.width + 'px';
+      preview.sizes = '(max-width: 600px) 94vw, 90vw';
+      preview.srcset = original.srcset;
+      preview.src = original.src;
+    }
+    strip.scrollLeft = strip.clientWidth;
+  }
+
+  let settleTimer;
+  function settleStrip() {
+    clearTimeout(settleTimer);
+    if (!strip.isConnected || !overlay.open || closing || !strip.clientWidth) return;
+    const offset = Math.round(strip.scrollLeft / strip.clientWidth) - 1;
+    if (offset && Math.abs(strip.scrollLeft - (1 + offset) * strip.clientWidth) < 2) {
+      cyclePhoto(offset);
+    }
+  }
+  if ('onscrollend' in strip) {
+    strip.addEventListener('scrollend', settleStrip);
+  } else {
+    strip.addEventListener('scroll', () => {
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(settleStrip, 100);
+    }, { passive: true });
+  }
+  phoneLayout.addEventListener('change', configureStrip);
+  touchLayout.addEventListener('change', configureStrip);
+
   function openPhoto(photo) {
     if (overlay.open) return;
-    showPhoto(photo);
+    configureStrip();
     document.body.classList.add('photo-open');
     overlay.showModal();
+    showPhoto(photo);
     overlay.focus();
   }
 
   function cyclePhoto(direction) {
     if (!overlay.open || closing || !enlargedPhoto) return;
-    const index = photos.indexOf(enlargedPhoto);
-    showPhoto(photos[(index + direction + photos.length) % photos.length]);
+    const preview = strip.isConnected && slides[1 + direction].firstElementChild;
+    showPhoto(neighbor(direction), preview?.currentSrc);
   }
 
-  function showPhoto(photo) {
+  function showPhoto(photo, previewUrl) {
     enlargedPhoto = photo;
     const original = photo.querySelector('img');
-    enlargedImage.src = original.currentSrc || original.src;
+    enlargedImage.src = previewUrl || original.currentSrc || original.src;
     enlargedImage.alt = original.alt;
     // Reserve the final display size even while showing the smaller preview.
     enlargedImage.width = Number(original.getAttribute('width'));
@@ -83,6 +150,7 @@
     }).catch(() => {
       // Keep the available preview if the original cannot be downloaded.
     });
+    if (strip.isConnected) refreshStrip();
     overlayDetails.replaceChildren();
     for (const key of ['name', 'date']) {
       const span = document.createElement('span');
@@ -106,26 +174,6 @@
       closing = false;
     }, reducedMotion.matches ? 0 : 550);
   }
-
-  let swipeStart = null;
-  overlay.addEventListener('touchstart', event => {
-    swipeStart = phoneLayout.matches && touchLayout.matches && event.touches.length === 1
-      && (window.visualViewport?.scale ?? 1) === 1 ? event.touches[0] : null;
-  }, { passive: true });
-
-  overlay.addEventListener('touchcancel', () => { swipeStart = null; });
-  overlay.addEventListener('touchend', event => {
-    const start = swipeStart;
-    swipeStart = null;
-    if (!start || event.touches.length) return;
-    const end = event.changedTouches[0];
-    const dx = end.clientX - start.clientX;
-    const dy = end.clientY - start.clientY;
-    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-    // A completed swipe must not also trigger the tap-to-close action.
-    if (event.cancelable) event.preventDefault();
-    cyclePhoto(dx < 0 ? 1 : -1);
-  }, { passive: false });
 
   overlay.addEventListener('click', event => {
     const bounds = enlargedImage.getBoundingClientRect();
