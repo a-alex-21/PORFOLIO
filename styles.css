@@ -55,7 +55,7 @@ body {
   gap: 24px;
   max-width: 680px;
   margin: 0 auto;
-  padding: 48px 32px 64px;
+  padding: 16px 32px 64px;
 }
 
 .site-footer blockquote {
@@ -82,6 +82,8 @@ body {
   margin: 0;
   padding: 64px 32px 32px;
 }
+
+.photo:last-child { min-height: 0; padding-bottom: 0; }
 
 .photo img {
   grid-column: 2;
@@ -114,9 +116,9 @@ body {
   .album-about { padding: 0 12px 52px; }
 
   .site-footer {
-    flex-direction: column;
-    gap: 24px;
-    padding: 32px 24px 48px;
+    flex-direction: column-reverse;
+    gap: 16px;
+    padding: 12px 24px 48px;
   }
 
   .site-name {
@@ -141,6 +143,8 @@ body {
     grid-row: 2;
     max-height: none;
   }
+
+  .photo:last-child .photo-date { margin-top: 0; }
 
   .photo-date {
     grid-column: 1 / -1;
@@ -189,7 +193,7 @@ a:focus-visible, button:focus-visible { outline: 1px solid currentColor; outline
   gap: 8px;
   max-width: 1600px;
   margin: 0 auto;
-  padding: 112px 48px 64px;
+  padding: 112px 48px 16px;
 }
 
 .album-row {
@@ -218,13 +222,13 @@ a:focus-visible, button:focus-visible { outline: 1px solid currentColor; outline
 
 @media (max-width: 900px) {
   .album-nav { gap: 16px; }
-  .album-board { padding: 96px 24px 40px; }
+  .album-board { padding: 96px 24px 16px; }
 }
 
 @media (max-width: 600px) {
   .album-nav { top: 16px; left: auto; right: 12px; transform: none; gap: 10px; }
   .album-details { flex-wrap: wrap; gap: 6px 16px; margin: 16px 62px; }
-  .album-board { gap: 5px; padding: 96px 12px 32px; }
+  .album-board { gap: 5px; padding: 96px 12px 12px; }
   .album-row { gap: 5px; }
 }
 
