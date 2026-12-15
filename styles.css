@@ -227,7 +227,6 @@ a:focus-visible, button:focus-visible { outline: 1px solid currentColor; outline
 
 @media (max-width: 600px) {
   .album-nav { top: 16px; left: auto; right: 12px; transform: none; gap: 10px; }
-  .album-details { flex-wrap: wrap; gap: 6px 16px; margin: 16px 62px; }
   .album-board { gap: 5px; padding: 96px 12px 12px; }
   .album-row { gap: 5px; }
 }
@@ -272,6 +271,14 @@ a:focus-visible, button:focus-visible { outline: 1px solid currentColor; outline
   }
   .camera-nav { top: 16px; }
   .photos .photo { padding-top: 96px; }
+}
+
+@media (max-width: 600px),
+       (hover: none) and (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
+  .album-header { min-height: 0; background: transparent; }
+  .album-details { display: none; }
+  .album-board[data-final-pair] { gap: 5px; padding-inline: 12px; }
+  .album-board[data-final-pair] .album-row { gap: 5px; }
 }
 
 /* Crossfade the entire page; category anchor links keep their scroll behavior. */

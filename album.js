@@ -138,9 +138,11 @@
   });
 
   function layout() {
-    const finalPair = board.hasAttribute('data-final-pair');
+    const pairedAlbum = board.hasAttribute('data-final-pair');
+    const twoColumns = compact.matches || (pairedAlbum && phoneLayout.matches && touchLayout.matches);
+    const finalPair = pairedAlbum && !twoColumns;
     const count = photos.length - (finalPair ? 2 : 0);
-    const rowCount = Math.ceil(count / (compact.matches ? 2 : 3));
+    const rowCount = Math.ceil(count / (twoColumns ? 2 : 3));
     const rows = [];
     let offset = 0;
     for (let i = 0; i < rowCount + Number(finalPair); i++) {
@@ -201,5 +203,7 @@
     }
   });
   compact.addEventListener('change', layout);
+  phoneLayout.addEventListener('change', layout);
+  touchLayout.addEventListener('change', layout);
   layout();
 })();

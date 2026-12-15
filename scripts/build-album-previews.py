@@ -56,12 +56,16 @@ for album in ([args.album] if args.album else ('FG', 'KONICA')):
             variants.append(candidates)
     final_pair = 'data-final-pair' in html
     desktop = row_fractions(dimensions, 3, final_pair)
-    mobile = row_fractions(dimensions, 2, final_pair)
+    mobile = row_fractions(dimensions, 2, False)
     for index, (tag, source, candidates) in enumerate(zip(tags, sources, variants)):
         fraction, count = desktop[index]
         mf, mc = mobile[index]
+        mobile_width = f'calc({mf * 100:.5f}vw - {(24 + (mc - 1) * 5) * mf:.5f}px)'
+        mobile_sizes = [f'(max-width: 600px) {mobile_width}']
+        if final_pair:
+            mobile_sizes.append(f'(hover: none) and (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {mobile_width}')
         sizes = ', '.join([
-            f'(max-width: 600px) calc({mf * 100:.5f}vw - {(24 + (mc - 1) * 5) * mf:.5f}px)',
+            *mobile_sizes,
             f'(max-width: 900px) calc({fraction * 100:.5f}vw - {(48 + (count - 1) * 8) * fraction:.5f}px)',
             f'(max-width: 1600px) calc({fraction * 100:.5f}vw - {(96 + (count - 1) * 8) * fraction:.5f}px)',
             f'{(1600 - 96 - (count - 1) * 8) * fraction:.5f}px',
