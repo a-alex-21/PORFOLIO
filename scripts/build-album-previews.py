@@ -9,9 +9,9 @@ ROOT = Path(__file__).resolve().parents[1]
 WIDTHS = (480, 960, 1600)
 
 
-def row_fractions(dimensions, columns, feature_last):
-    if feature_last:
-        return row_fractions(dimensions[:-1], columns, False) + [(1, 1)]
+def row_fractions(dimensions, columns, final_pair):
+    if final_pair:
+        return row_fractions(dimensions[:-2], columns, False) + row_fractions(dimensions[-2:], 2, False)
     count = len(dimensions)
     rows = math.ceil(count / columns)
     result = []
@@ -53,9 +53,9 @@ for album in ([args.album] if args.album else ('FG', 'KONICA')):
                 candidates.append((f'../photos/previews/{target.name}{separator}{query}', width))
             candidates.append((source, image.width))
             variants.append(candidates)
-    feature_last = 'data-feature-last' in html
-    desktop = row_fractions(dimensions, 3, feature_last)
-    mobile = row_fractions(dimensions, 2, feature_last)
+    final_pair = 'data-final-pair' in html
+    desktop = row_fractions(dimensions, 3, final_pair)
+    mobile = row_fractions(dimensions, 2, final_pair)
     for index, (tag, source, candidates) in enumerate(zip(tags, sources, variants)):
         fraction, count = desktop[index]
         mf, mc = mobile[index]
