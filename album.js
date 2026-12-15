@@ -8,6 +8,7 @@
   const details = document.querySelector('.album-details');
   const compact = window.matchMedia('(max-width: 600px)');
   const touchLayout = window.matchMedia('(hover: none) and (pointer: coarse)');
+  const phoneLayout = window.matchMedia('(max-width: 600px), (orientation: landscape) and (max-height: 600px)');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let hovered = null;
   let focused = null;
@@ -82,6 +83,26 @@
       closing = false;
     }, reducedMotion.matches ? 0 : 550);
   }
+
+  let swipeStart = null;
+  overlay.addEventListener('touchstart', event => {
+    swipeStart = phoneLayout.matches && touchLayout.matches && event.touches.length === 1
+      && (window.visualViewport?.scale ?? 1) === 1 ? event.touches[0] : null;
+  }, { passive: true });
+
+  overlay.addEventListener('touchcancel', () => { swipeStart = null; });
+  overlay.addEventListener('touchend', event => {
+    const start = swipeStart;
+    swipeStart = null;
+    if (!start || event.touches.length) return;
+    const end = event.changedTouches[0];
+    const dx = end.clientX - start.clientX;
+    const dy = end.clientY - start.clientY;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    // A completed swipe must not also trigger the tap-to-close action.
+    if (event.cancelable) event.preventDefault();
+    cyclePhoto(dx < 0 ? 1 : -1);
+  }, { passive: false });
 
   overlay.addEventListener('click', event => {
     const bounds = enlargedImage.getBoundingClientRect();

@@ -307,6 +307,10 @@ body.photo-open { overflow: hidden; }
   outline: none;
   cursor: zoom-out;
 }
+@media (hover: none) and (pointer: coarse) and (max-width: 600px),
+       (hover: none) and (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
+  .photo-overlay { touch-action: pan-y pinch-zoom; }
+}
 .photo-overlay[open] { display: flex; align-items: center; justify-content: center; }
 .photo-overlay::backdrop {
   background: rgba(255, 255, 255, .25);
