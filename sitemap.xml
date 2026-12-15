@@ -116,12 +116,6 @@
     <image:image>
       <image:loc>https://made-by-alex.dev/photos/KO15.jpg</image:loc>
     </image:image>
-    <image:image>
-      <image:loc>https://made-by-alex.dev/photos/KO16.jpg</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://made-by-alex.dev/photos/KO17.jpg</image:loc>
-    </image:image>
   </url>
   <url>
     <loc>https://made-by-alex.dev/FG/</loc>
@@ -241,12 +235,6 @@
     </image:image>
     <image:image>
       <image:loc>https://made-by-alex.dev/photos/KO15.jpg</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://made-by-alex.dev/photos/KO16.jpg</image:loc>
-    </image:image>
-    <image:image>
-      <image:loc>https://made-by-alex.dev/photos/KO17.jpg</image:loc>
     </image:image>
   </url>
 </urlset>

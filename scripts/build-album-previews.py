@@ -9,7 +9,9 @@ ROOT = Path(__file__).resolve().parents[1]
 WIDTHS = (480, 960, 1600)
 
 
-def row_fractions(dimensions, columns):
+def row_fractions(dimensions, columns, feature_last):
+    if feature_last:
+        return row_fractions(dimensions[:-1], columns, False) + [(1, 1)]
     count = len(dimensions)
     rows = math.ceil(count / columns)
     result = []
@@ -34,7 +36,8 @@ for album in ([args.album] if args.album else ('FG', 'KONICA')):
     dimensions = []
     variants = []
     for source in sources:
-        path = (page.parent / source).resolve()
+        filename, separator, query = source.partition('?')
+        path = (page.parent / filename).resolve()
         with Image.open(path) as image:
             image = ImageOps.exif_transpose(image)
             dimensions.append(image.size)
@@ -47,11 +50,12 @@ for album in ([args.album] if args.album else ('FG', 'KONICA')):
                 preview = image.resize((width, round(image.height * width / image.width)), Image.Resampling.LANCZOS)
                 # Lossless encoding adds no compression artifacts to the resized image.
                 preview.save(target, 'WEBP', lossless=True, method=6, icc_profile=image.info.get('icc_profile', b''))
-                candidates.append((f'../photos/previews/{target.name}', width))
+                candidates.append((f'../photos/previews/{target.name}{separator}{query}', width))
             candidates.append((source, image.width))
             variants.append(candidates)
-    desktop = row_fractions(dimensions, 3)
-    mobile = row_fractions(dimensions, 2)
+    feature_last = 'data-feature-last' in html
+    desktop = row_fractions(dimensions, 3, feature_last)
+    mobile = row_fractions(dimensions, 2, feature_last)
     for index, (tag, source, candidates) in enumerate(zip(tags, sources, variants)):
         fraction, count = desktop[index]
         mf, mc = mobile[index]

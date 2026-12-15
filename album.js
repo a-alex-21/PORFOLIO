@@ -117,11 +117,13 @@
   });
 
   function layout() {
-    const rowCount = Math.ceil(photos.length / (compact.matches ? 2 : 3));
+    const featureLast = board.hasAttribute('data-feature-last');
+    const count = photos.length - Number(featureLast);
+    const rowCount = Math.ceil(count / (compact.matches ? 2 : 3));
     const rows = [];
     let offset = 0;
-    for (let i = 0; i < rowCount; i++) {
-      const size = Math.floor(photos.length / rowCount) + (i < photos.length % rowCount ? 1 : 0);
+    for (let i = 0; i < rowCount + Number(featureLast); i++) {
+      const size = i === rowCount ? 1 : Math.floor(count / rowCount) + (i < count % rowCount ? 1 : 0);
       const row = document.createElement('div');
       row.className = 'album-row';
       photos.slice(offset, offset + size).forEach(photo => {
