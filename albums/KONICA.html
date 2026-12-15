@@ -19,8 +19,9 @@
     <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://made-by-alex.dev/#alex-augusta","name":"Alex Augusta","url":"https://made-by-alex.dev/home/"},{"@type":"WebSite","@id":"https://made-by-alex.dev/#website","url":"https://made-by-alex.dev/","name":"Alex Augusta Photos","alternateName":"Alex Augusta Photography","creator":{"@id":"https://made-by-alex.dev/#alex-augusta"}},{"@type":"CollectionPage","@id":"https://made-by-alex.dev/KONICA/#webpage","url":"https://made-by-alex.dev/KONICA/","name":"KONICA Photos | Alex Augusta Photography","description":"Explore the KONICA photo collection by Alex Augusta. Browse the gallery and open each photograph in full resolution.","isPartOf":{"@id":"https://made-by-alex.dev/#website"},"author":{"@id":"https://made-by-alex.dev/#alex-augusta"},"inLanguage":"en","primaryImageOfPage":{"@type":"ImageObject","contentUrl":"https://made-by-alex.dev/photos/KO01.jpg","creator":{"@id":"https://made-by-alex.dev/#alex-augusta"}}}]}</script>
     <link rel="canonical" href="https://made-by-alex.dev/KONICA/">
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
-    <link rel="stylesheet" href="../styles.css?v=swipe-strip-1">
+    <link rel="stylesheet" href="../styles.css?v=doodle-viewer-1">
     <script src="../album.js?v=swipe-strip-1" defer></script>
+    <script src="../doodle.js" defer></script>
     <script src="../cursor.js" defer></script>
   </head>
   <body class="album-page">
@@ -81,7 +82,9 @@
     </main>
     <footer class="album-about">
       <p>KONICA photos by Alex.</p>
-      <img class="album-doodle" src="../Mouth.png" alt="" width="1774" height="887" loading="lazy">
+      <button class="doodle-trigger" type="button" aria-haspopup="dialog" aria-label="Enlarge mouth sketch">
+        <img class="album-doodle" src="../Mouth.png" alt="Mouth sketch" width="1774" height="887" loading="lazy">
+      </button>
     </footer>
   </body>
 </html>

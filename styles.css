@@ -72,6 +72,49 @@ body {
   object-fit: contain;
 }
 
+.doodle-trigger {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+.doodle-trigger img { display: block; }
+
+.doodle-viewer {
+  width: min(92vw, 86svh, 840px);
+  aspect-ratio: 1;
+  max-height: none;
+  padding: 0;
+  margin: auto;
+  border: 0;
+  background: white;
+  color: black;
+}
+.doodle-viewer::backdrop { background: rgb(0 0 0 / 24%); }
+.doodle-viewer img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 6%;
+  object-fit: contain;
+  cursor: zoom-out;
+}
+.doodle-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 22px;
+  color: inherit;
+}
+.doodle-close:focus-visible { outline-offset: -5px; }
+body:has(.doodle-viewer[open]) { overflow: hidden; }
+
 .photo {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 3.4fr) minmax(0, 1fr);
