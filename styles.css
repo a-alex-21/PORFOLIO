@@ -34,7 +34,19 @@ body {
 
 .site-name h1 { margin: 0; font: inherit; }
 .site-tagline { display: block; margin-top: 3px; font-size: 10px; }
-.album-about { max-width: 1600px; margin: 0 auto; padding: 0 32px 32px; line-height: 1.6; }
+.album-about {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 0 32px 32px;
+  line-height: 1.6;
+}
+
+.album-about p { margin: 0; }
+.album-doodle { width: min(210px, 26vw); height: auto; }
 .site-footer p { margin: 0 0 20px; line-height: 1.6; }
 
 .site-footer {
@@ -54,8 +66,9 @@ body {
 
 .site-face {
   flex-shrink: 0;
-  width: 180px;
-  height: 180px;
+  width: min(200px, 56vw);
+  height: auto;
+  aspect-ratio: 1;
   object-fit: contain;
 }
 
@@ -98,10 +111,7 @@ body {
 }
 
 @media (max-width: 600px) {
-  .site-face {
-    width: 180px;
-    height: 180px;
-  }
+  .album-about { padding: 0 12px 52px; }
 
   .site-footer {
     flex-direction: column;

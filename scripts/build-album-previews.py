@@ -31,7 +31,8 @@ args = parser.parse_args()
 for album in ([args.album] if args.album else ('FG', 'KONICA')):
     page = ROOT / album / 'index.html'
     html = page.read_text()
-    tags = re.findall(r'<img\b[^>]+>', html)
+    board = re.search(r'<main\b[^>]*class="album-board"[^>]*>(.*?)</main>', html, re.S)[1]
+    tags = re.findall(r'<img\b[^>]+>', board)
     sources = [(re.search(r'data-original="([^"]+)"', tag) or re.search(r'src="([^"]+)"', tag))[1] for tag in tags]
     dimensions = []
     variants = []
