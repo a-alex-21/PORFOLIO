@@ -27,6 +27,29 @@
   overlay.append(overlayDetails, enlargedImage);
   document.body.append(overlay);
 
+  const header = document.querySelector('.album-header');
+  let previousScroll = window.scrollY;
+
+  function resetHeader() {
+    previousScroll = window.scrollY;
+    header.classList.remove('is-scrolled-down');
+  }
+
+  window.addEventListener('scroll', () => {
+    if (compact.matches || (touchLayout.matches && phoneLayout.matches) || overlay.open) return;
+    const bottom = document.documentElement.scrollHeight - window.innerHeight;
+    const current = Math.max(0, Math.min(window.scrollY, bottom));
+    if (current === previousScroll) return;
+    header.classList.toggle('is-scrolled-down', current > previousScroll && current > 0);
+    previousScroll = current;
+  }, { passive: true });
+
+  header.addEventListener('focusin', resetHeader);
+  compact.addEventListener('change', resetHeader);
+  phoneLayout.addEventListener('change', resetHeader);
+  touchLayout.addEventListener('change', resetHeader);
+  window.addEventListener('pageshow', resetHeader);
+
   function openPhoto(photo) {
     if (overlay.open) return;
     showPhoto(photo);

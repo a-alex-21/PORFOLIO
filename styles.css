@@ -294,7 +294,8 @@ a:focus-visible, button:focus-visible { outline: 1px solid currentColor; outline
 /* Local collage viewer: the full image keeps its original proportions. */
 html { scrollbar-gutter: stable; }
 .album-photo { cursor: zoom-in; }
-.album-board, .album-header { transition: opacity 650ms cubic-bezier(.4, 0, .2, 1), filter 650ms cubic-bezier(.4, 0, .2, 1); }
+.album-board, .album-header { transition: opacity 650ms cubic-bezier(.4, 0, .2, 1), filter 650ms cubic-bezier(.4, 0, .2, 1), transform 180ms ease-out; }
+.album-header.is-scrolled-down { transform: translateY(-100%); }
 body.photo-open { overflow: hidden; }
 .photo-open .album-board,
 .photo-open .album-header { opacity: .4; filter: saturate(.35); }
