@@ -486,4 +486,6 @@ html.page-dragging, .page-dragging body { overflow-x: clip; }
   }
   .camera-label { view-transition-name: camera-label; }
   .camera-suffix { display: inline-block; view-transition-name: camera-suffix; }
+  ::view-transition-old(camera-suffix) { display: none; }
+  ::view-transition-new(camera-suffix) { animation: none; }
 }
