@@ -456,24 +456,24 @@ html.page-dragging, .page-dragging body { overflow-x: clip; }
   }
 }
 
-.camera-label {
+.morph-words {
   position: relative;
   display: inline-block;
   vertical-align: top;
 }
-.camera-label > :first-child { display: block; }
-.camera-label > :last-child { display: none; }
+.morph-words > :first-child { display: block; white-space: pre; }
+.morph-words > :last-child { display: none; }
 @media (prefers-reduced-motion: no-preference) {
-  .camera-label[style] > span {
+  .morph-words[style] > span {
     display: block;
     transform-origin: left center;
-    white-space: nowrap;
+    white-space: pre;
   }
-  .camera-label[style] > :first-child {
+  .morph-words[style] > :first-child {
     opacity: calc(1 - var(--morph));
     transform: translateY(calc(-.45em * var(--morph))) scaleY(calc(1 - .35 * var(--morph)));
   }
-  .camera-label[style] > :last-child {
+  .morph-words[style] > :last-child {
     position: absolute;
     top: 0;
     left: 0;
@@ -481,7 +481,7 @@ html.page-dragging, .page-dragging body { overflow-x: clip; }
     transform: translateY(calc(.45em * (1 - var(--morph)))) scaleY(calc(.65 + .35 * var(--morph)));
   }
   .page-settling .camera-label { transition: width 240ms cubic-bezier(.22, .61, .36, 1); }
-  .page-settling .camera-label > span {
+  .page-settling .morph-words > span {
     transition: opacity 240ms cubic-bezier(.22, .61, .36, 1), transform 240ms cubic-bezier(.22, .61, .36, 1);
   }
   .camera-label { view-transition-name: camera-label; }

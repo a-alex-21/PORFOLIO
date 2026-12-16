@@ -14,6 +14,7 @@
   const root = document.documentElement;
   const menu = document.querySelector('.camera-nav');
   const cameraLabel = document.querySelector('.camera-label');
+  const suffix = document.querySelector('.camera-suffix');
   let underlineFrom;
   let underlineTo;
 
@@ -38,7 +39,8 @@
     clearTimeout(timer);
     root.classList.remove('page-dragging', 'page-settling');
     root.style.removeProperty('--page-offset');
-    cameraLabel?.removeAttribute('style');
+    cameraLabel.removeAttribute('style');
+    suffix.removeAttribute('style');
     frame?.remove();
     frame = null;
     start = null;
@@ -50,11 +52,12 @@
     distance = offset;
     root.style.setProperty('--page-offset', offset + 'px');
     const progress = Math.abs(offset) / root.clientWidth;
-    if (cameraLabel && destination > 0 && !reducedMotion.matches) {
+    if (!reducedMotion.matches) {
       const widthFrom = cameraLabel.firstElementChild.textContent.length;
       const widthTo = cameraLabel.lastElementChild.textContent.length;
       cameraLabel.style.width = (widthFrom + (widthTo - widthFrom) * progress) + 'ch';
       cameraLabel.style.setProperty('--morph', progress);
+      if (index === 0 || destination === 0) suffix.style.setProperty('--morph', progress);
     }
     const left = underlineFrom.left + (underlineTo.left - underlineFrom.left) * progress;
     const width = underlineFrom.width + (underlineTo.width - underlineFrom.width) * progress;
@@ -105,6 +108,8 @@
       suppressClick = true;
       frame = document.createElement('iframe');
       destination = (index + direction + routes.length) % routes.length;
+      cameraLabel.lastElementChild.textContent = destination ? menu.children[destination - 1].textContent + ' ' : '';
+      suffix.lastElementChild.textContent = destination ? 'photos' : 'Photos';
       underlineFrom = underlineBounds(index, destination);
       underlineTo = underlineBounds(destination, index);
       frame.name = 'album-swipe-preview';
