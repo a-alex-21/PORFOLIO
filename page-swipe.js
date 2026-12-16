@@ -17,8 +17,8 @@
   let underlineFrom;
   let underlineTo;
 
-  function underlineBounds(page) {
-    const link = menu.children[Math.max(0, page - 1)];
+  function underlineBounds(page, adjacent) {
+    const link = menu.children[(page || adjacent) - 1];
     const bounds = link.getBoundingClientRect();
     const left = bounds.left - menu.getBoundingClientRect().left;
     return page ? { left, width: bounds.width } : { left: left + bounds.width / 2, width: 0 };
@@ -27,6 +27,7 @@
   let start;
   let frame;
   let direction;
+  let destination;
   let distance;
   let settling = false;
   let committed = false;
@@ -49,7 +50,7 @@
     distance = offset;
     root.style.setProperty('--page-offset', offset + 'px');
     const progress = Math.abs(offset) / root.clientWidth;
-    if (cameraLabel && index + direction > 0 && !reducedMotion.matches) {
+    if (cameraLabel && destination > 0 && !reducedMotion.matches) {
       const widthFrom = cameraLabel.firstElementChild.textContent.length;
       const widthTo = cameraLabel.lastElementChild.textContent.length;
       cameraLabel.style.width = (widthFrom + (widthTo - widthFrom) * progress) + 'ch';
@@ -71,7 +72,7 @@
     timer = setTimeout(() => {
       if (advance) {
         committed = true;
-        location.assign(routes[index + direction]);
+        location.assign(routes[destination]);
       } else {
         reset();
       }
@@ -97,14 +98,15 @@
       const dy = event.clientY - start.y;
       if (Math.max(Math.abs(dx), Math.abs(dy)) < 10) return;
       direction = dx < 0 ? 1 : -1;
-      if (Math.abs(dx) < 1.4 * Math.abs(dy) || !routes[index + direction]) {
+      if (Math.abs(dx) < 1.4 * Math.abs(dy)) {
         start = null;
         return;
       }
       suppressClick = true;
       frame = document.createElement('iframe');
-      underlineFrom = underlineBounds(index);
-      underlineTo = underlineBounds(index + direction);
+      destination = (index + direction + routes.length) % routes.length;
+      underlineFrom = underlineBounds(index, destination);
+      underlineTo = underlineBounds(destination, index);
       frame.name = 'album-swipe-preview';
       frame.className = 'swipe-destination';
       frame.title = 'Destination preview';
