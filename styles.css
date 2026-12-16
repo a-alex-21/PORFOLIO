@@ -403,7 +403,7 @@ body.photo-open { overflow: hidden; }
        (hover: none) and (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
   body > :is(header, nav, main, footer) { touch-action: pan-y pinch-zoom; }
 }
-html.page-dragging { overflow-x: clip; }
+html.page-dragging, .page-dragging body { overflow-x: clip; }
 .page-dragging body > :is(.album-nav, main, footer) {
   translate: var(--page-offset, 0px) 0;
   will-change: translate;
