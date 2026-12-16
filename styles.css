@@ -399,10 +399,10 @@ body.photo-open { overflow: hidden; }
 }
 
 /* Only the page surface participates. The open dialog owns its photo gestures. */
-@media (hover: none) and (pointer: coarse) and (max-width: 600px),
-       (hover: none) and (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
-  body > :is(header, nav, main, footer) { touch-action: pan-y pinch-zoom; }
-}
+body > :is(header, nav, main, footer) { touch-action: pan-y pinch-zoom; }
+html { overscroll-behavior-x: contain; }
+.page-dragging { user-select: none; }
+.page-dragging .album-header { transform: none; }
 html.page-dragging, .page-dragging body { overflow-x: clip; }
 .page-dragging body > :is(.album-nav, main, footer) {
   translate: var(--page-offset, 0px) 0;
@@ -429,26 +429,23 @@ html.page-dragging, .page-dragging body { overflow-x: clip; }
 .swipe-destination.preview-ready { visibility: visible; }
 .swipe-preview body > :is(header, .camera-nav) { visibility: hidden; }
 
-@media (hover: none) and (pointer: coarse) and (max-width: 600px),
-       (hover: none) and (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
-  .camera-nav a { position: relative; }
-  .camera-nav a[aria-current="page"] { text-decoration: none; }
-  .camera-nav a[aria-current="page"]::after,
-  .page-dragging .camera-nav::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -1px;
-    height: 1px;
-    background: currentColor;
-    pointer-events: none;
-  }
-  .page-dragging .camera-nav a::after { visibility: hidden; }
-  .page-dragging .camera-nav::after {
-    width: var(--line-width);
-    transform: translateX(var(--line-x));
-  }
+.camera-nav a { position: relative; }
+.camera-nav a[aria-current="page"] { text-decoration: none; }
+.camera-nav a[aria-current="page"]::after,
+.page-dragging .camera-nav::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: currentColor;
+  pointer-events: none;
+}
+.page-dragging .camera-nav a::after { visibility: hidden; }
+.page-dragging .camera-nav::after {
+  width: var(--line-width);
+  transform: translateX(var(--line-x));
 }
 @media (prefers-reduced-motion: no-preference) {
   .page-settling .camera-nav::after {

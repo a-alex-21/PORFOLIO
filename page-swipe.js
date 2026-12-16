@@ -9,7 +9,6 @@
   const routes = ['/home/', '/FG/', '/KONICA/'];
   const index = routes.indexOf(location.pathname);
   if (index < 0) return;
-  const phone = matchMedia('(hover: none) and (pointer: coarse) and (max-width: 600px), (hover: none) and (pointer: coarse) and (orientation: landscape) and (max-height: 600px)');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const root = document.documentElement;
   const menu = document.querySelector('.camera-nav');
@@ -33,9 +32,12 @@
   let committed = false;
   let suppressClick = false;
   let timer;
+  let wheelTimer;
 
   function reset() {
     clearTimeout(timer);
+    clearTimeout(wheelTimer);
+    suppressClick = false;
     root.classList.remove('page-dragging', 'page-settling');
     root.style.removeProperty('--page-offset');
     cameraLabel.removeAttribute('style');
@@ -63,6 +65,25 @@
     frame.style.translate = (direction * root.clientWidth + offset) + 'px 0';
   }
 
+  function begin(step) {
+    direction = step;
+    frame = document.createElement('iframe');
+    destination = (index + direction + routes.length) % routes.length;
+    cameraLabel.lastElementChild.textContent = destination ? menu.children[destination - 1].textContent + ' ' : '';
+    underlineFrom = underlineBounds(index, destination);
+    underlineTo = underlineBounds(destination, index);
+    frame.name = 'album-swipe-preview';
+    frame.className = 'swipe-destination';
+    frame.title = 'Destination preview';
+    frame.tabIndex = -1;
+    frame.inert = true;
+    frame.setAttribute('aria-hidden', 'true');
+    frame.src = routes[destination];
+    document.body.append(frame);
+    root.classList.add('page-dragging');
+    position(0);
+  }
+
   function finish(advance) {
     start = null;
     if (!frame) return;
@@ -86,7 +107,8 @@
     }
     if (settling) return;
     suppressClick = false;
-    if (!phone.matches || event.pointerType !== 'touch' || document.querySelector('dialog[open]') ||
+    if (event.button !== 0 || frame || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey ||
+        document.querySelector('dialog[open]') ||
         (window.visualViewport?.scale ?? 1) !== 1) return;
     start = { id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp };
   }, { passive: true });
@@ -103,20 +125,8 @@
         return;
       }
       suppressClick = true;
-      frame = document.createElement('iframe');
-      destination = (index + direction + routes.length) % routes.length;
-      cameraLabel.lastElementChild.textContent = destination ? menu.children[destination - 1].textContent + ' ' : '';
-      underlineFrom = underlineBounds(index, destination);
-      underlineTo = underlineBounds(destination, index);
-      frame.name = 'album-swipe-preview';
-      frame.className = 'swipe-destination';
-      frame.title = 'Destination preview';
-      frame.tabIndex = -1;
-      frame.inert = true;
-      frame.setAttribute('aria-hidden', 'true');
-      frame.src = routes[destination];
-      document.body.append(frame);
-      root.classList.add('page-dragging');
+      begin(direction);
+      root.setPointerCapture(event.pointerId);
     }
     position(-direction * Math.min(root.clientWidth, Math.max(0, -direction * dx)));
   }, { passive: true });
@@ -140,5 +150,36 @@
   });
   window.addEventListener('pagehide', reset);
   window.addEventListener('pageshow', reset);
-  phone.addEventListener('change', reset);
+  window.addEventListener('resize', reset);
+  window.addEventListener('dragstart', event => {
+    if (start && event.target.closest('img, a')) event.preventDefault();
+  });
+
+  window.addEventListener('wheel', event => {
+    if (event.ctrlKey || event.metaKey || start || document.querySelector('dialog[open]') ||
+        (window.visualViewport?.scale ?? 1) !== 1) return;
+    if (!event.deltaX || Math.abs(event.deltaX) < 1.5 * Math.abs(event.deltaY)) return;
+    if (event.cancelable) event.preventDefault();
+    if (settling) return;
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? root.clientWidth : 1;
+    const dx = event.deltaX * unit;
+    if (!frame) begin(Math.sign(dx));
+    position(-direction * Math.min(root.clientWidth, Math.max(0, -direction * (distance - dx))));
+    clearTimeout(wheelTimer);
+    wheelTimer = setTimeout(() => finish(Math.abs(distance) >= Math.min(140, root.clientWidth * 0.24)), 115);
+  }, { passive: false });
+
+  // Give desktop menu clicks the same transition as a completed drag.
+  document.addEventListener('click', event => {
+    const link = event.target.closest('.camera-nav a, .site-name a');
+    if (!link || !matchMedia('(hover: hover) and (pointer: fine)').matches ||
+        event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const next = routes.indexOf(link.pathname);
+    if (next < 0 || next === index || link.hash) return;
+    event.preventDefault();
+    if (frame) return;
+    begin(next === (index + 1) % routes.length ? 1 : -1);
+    frame.getBoundingClientRect();
+    finish(true);
+  });
 })();
