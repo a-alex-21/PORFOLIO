@@ -1,14 +1,12 @@
-(() => {
-  // Render the homepage directly at legacy entry URLs; normalize without a reload.
-  if (['/', '/index.html', '/home/index.html'].includes(window.location.pathname)) {
-    history.replaceState(history.state, '', '/home/' + window.location.search + window.location.hash);
-  }
+export function mountHome(signal) {
   const photos = [...document.querySelectorAll('.photo')];
   if (!photos.length) return;
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let targetIndex = null;
   let animation = null;
+
+  signal.addEventListener('abort', stop, { once: true });
 
   function stop() {
     cancelAnimationFrame(animation);
@@ -37,7 +35,7 @@
       else stop();
     }
     animation = requestAnimationFrame(step);
-  });
+  }, { signal });
 
   function nearestPhoto() {
     let nearest = 0;
@@ -86,7 +84,7 @@
         else stop();
       }
       animation = requestAnimationFrame(step);
-    }));
+    }, { signal }));
     const photoAlbums = photos.map(photo =>
       photo.querySelector('.photo-name').textContent.trim().match(/^[A-Z]+/)?.[0]
     );
@@ -94,10 +92,12 @@
     underline.className = 'album-underline';
     underline.setAttribute('aria-hidden', 'true');
     albumNav.append(underline);
+    signal.addEventListener('abort', () => underline.remove(), { once: true });
     let pending = false;
 
     function updateAlbum() {
       pending = false;
+      if (signal.aborted) return;
       const album = photoAlbums[nearestPhoto()];
       const active = links.find(link => link.textContent.trim() === album);
       if (!active) return;
@@ -142,16 +142,16 @@
     }
 
     function scheduleAlbumUpdate() {
-      if (pending) return;
+      if (pending || signal.aborted) return;
       pending = true;
       requestAnimationFrame(updateAlbum);
     }
 
-    window.addEventListener('scroll', scheduleAlbumUpdate, { passive: true });
-    window.addEventListener('resize', scheduleAlbumUpdate);
-    window.addEventListener('pageshow', scheduleAlbumUpdate);
+    window.addEventListener('scroll', scheduleAlbumUpdate, { passive: true, signal });
+    window.addEventListener('resize', scheduleAlbumUpdate, { signal });
+    window.addEventListener('pageshow', scheduleAlbumUpdate, { signal });
     document.fonts.ready.then(scheduleAlbumUpdate);
-    reducedMotion.addEventListener('change', scheduleAlbumUpdate);
+    reducedMotion.addEventListener('change', scheduleAlbumUpdate, { signal });
     updateAlbum();
   }
 
@@ -198,12 +198,12 @@
       else stop();
     }
     animation = requestAnimationFrame(step);
-  });
+  }, { signal });
 
   // Let mouse, touch, and scrollbar interactions take over immediately.
-  window.addEventListener('wheel', stop, { passive: true });
-  window.addEventListener('touchstart', stop, { passive: true });
-  window.addEventListener('pointerdown', stop, { passive: true });
-  window.addEventListener('resize', stop);
-  reducedMotion.addEventListener('change', stop);
-})();
+  window.addEventListener('wheel', stop, { passive: true, signal });
+  window.addEventListener('touchstart', stop, { passive: true, signal });
+  window.addEventListener('pointerdown', stop, { passive: true, signal });
+  window.addEventListener('resize', stop, { signal });
+  reducedMotion.addEventListener('change', stop, { signal });
+}

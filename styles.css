@@ -399,12 +399,13 @@ body.photo-open { overflow: hidden; }
 }
 
 /* Only the page surface participates. The open dialog owns its photo gestures. */
-body > :is(header, nav, main, footer) { touch-action: pan-y pinch-zoom; }
+.home-header .album-details { display: none; }
+body > :is(header, .gallery-panel) { touch-action: pan-y pinch-zoom; }
 html { overscroll-behavior-x: contain; }
 .page-dragging { user-select: none; }
 .page-dragging .album-header { transform: none; }
 html.page-dragging, .page-dragging body { overflow-x: clip; }
-.page-dragging body > :is(.album-nav, main, footer) {
+.page-dragging body > .gallery-panel > :is(main, footer, .album-nav) {
   translate: var(--page-offset, 0px) 0;
   will-change: translate;
 }
@@ -412,22 +413,23 @@ html.page-dragging, .page-dragging body { overflow-x: clip; }
   position: fixed;
   inset: 0;
   z-index: 5;
-  visibility: hidden;
+  overflow: hidden;
   width: 100%;
   height: 100%;
   border: 0;
   background: white;
   pointer-events: none;
 }
-.page-settling body > :is(.album-nav, main, footer, .swipe-destination) {
-  transition: translate 240ms cubic-bezier(.22, .61, .36, 1);
+.page-settling body > .gallery-panel > :is(main, footer, .album-nav),
+.page-settling .swipe-destination {
+  transition: translate var(--settle-time, 240ms) cubic-bezier(.22, .61, .36, 1);
 }
 @media (prefers-reduced-motion: reduce) {
-  .page-settling body > :is(.album-nav, main, footer, .swipe-destination) { transition: none; }
+  .page-settling body > .gallery-panel > :is(main, footer, .album-nav),
+.page-settling .swipe-destination { transition: none; }
 }
 
-.swipe-destination.preview-ready { visibility: visible; }
-.swipe-preview body > :is(header, .camera-nav) { visibility: hidden; }
+
 
 .camera-nav a { position: relative; }
 .camera-nav a[aria-current="page"] { text-decoration: none; }
@@ -449,7 +451,7 @@ html.page-dragging, .page-dragging body { overflow-x: clip; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .page-settling .camera-nav::after {
-    transition: transform 240ms cubic-bezier(.22, .61, .36, 1), width 240ms cubic-bezier(.22, .61, .36, 1);
+    transition: transform var(--settle-time, 240ms) cubic-bezier(.22, .61, .36, 1), width var(--settle-time, 240ms) cubic-bezier(.22, .61, .36, 1);
   }
 }
 
@@ -477,9 +479,9 @@ html.page-dragging, .page-dragging body { overflow-x: clip; }
     opacity: var(--morph);
     transform: translateY(calc(.45em * (1 - var(--morph)))) scaleY(calc(.65 + .35 * var(--morph)));
   }
-  .page-settling .camera-label { transition: width 240ms cubic-bezier(.22, .61, .36, 1); }
+  .page-settling .camera-label { transition: width var(--settle-time, 240ms) cubic-bezier(.22, .61, .36, 1); }
   .page-settling .morph-words > span {
-    transition: opacity 240ms cubic-bezier(.22, .61, .36, 1), transform 240ms cubic-bezier(.22, .61, .36, 1);
+    transition: opacity var(--settle-time, 240ms) cubic-bezier(.22, .61, .36, 1), transform var(--settle-time, 240ms) cubic-bezier(.22, .61, .36, 1);
   }
   .camera-label { view-transition-name: camera-label; }
   .camera-suffix { display: inline-block; view-transition-name: camera-suffix; }

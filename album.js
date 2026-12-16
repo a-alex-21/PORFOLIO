@@ -1,8 +1,28 @@
-(() => {
-  const legacyAlbum = window.location.pathname.match(/^\/(?:albums\/(FG|KONICA)\.html|(FG|KONICA)\/index\.html)$/);
-  if (legacyAlbum) {
-    history.replaceState(history.state, '', `/${legacyAlbum[1] || legacyAlbum[2]}/` + window.location.search + window.location.hash);
+export function layoutAlbum(board) {
+  const photos = [...board.querySelectorAll('.album-photo')];
+  const pairedAlbum = board.hasAttribute('data-final-pair');
+  const twoColumns = matchMedia('(max-width: 600px)').matches || (pairedAlbum && matchMedia('(hover: none) and (pointer: coarse) and (orientation: landscape) and (max-height: 600px)').matches);
+  const finalPair = pairedAlbum && !twoColumns;
+  const count = photos.length - (finalPair ? 2 : 0);
+  const rowCount = Math.ceil(count / (twoColumns ? 2 : 3));
+  const rows = [];
+  let offset = 0;
+  for (let i = 0; i < rowCount + Number(finalPair); i++) {
+    const size = i === rowCount ? 2 : Math.floor(count / rowCount) + (i < count % rowCount ? 1 : 0);
+    const row = document.createElement('div');
+    row.className = 'album-row';
+    photos.slice(offset, offset + size).forEach(photo => {
+      const img = photo.querySelector('img');
+      photo.style.setProperty('--ratio', Number(img.getAttribute('width')) / Number(img.getAttribute('height')));
+      row.append(photo);
+    });
+    offset += size;
+    rows.push(row);
   }
+  board.replaceChildren(...rows);
+}
+
+export function mountAlbum(signal) {
   const board = document.querySelector('.album-board');
   const photos = [...board.querySelectorAll('.album-photo')];
   const details = document.querySelector('.album-details');
@@ -26,6 +46,11 @@
   overlayDetails.setAttribute('aria-atomic', 'true');
   overlay.append(overlayDetails, enlargedImage);
   document.body.append(overlay);
+  signal.addEventListener('abort', () => {
+    imageRequest++;
+    overlay.remove();
+    document.body.classList.remove('photo-open');
+  }, { once: true });
 
   const header = document.querySelector('.album-header');
   let previousScroll = window.scrollY;
@@ -42,13 +67,13 @@
     if (current === previousScroll) return;
     header.classList.toggle('is-scrolled-down', current > previousScroll && current > 0);
     previousScroll = current;
-  }, { passive: true });
+  }, { passive: true, signal });
 
-  header.addEventListener('focusin', resetHeader);
-  compact.addEventListener('change', resetHeader);
-  phoneLayout.addEventListener('change', resetHeader);
-  touchLayout.addEventListener('change', resetHeader);
-  window.addEventListener('pageshow', resetHeader);
+  header.addEventListener('focusin', resetHeader, { signal });
+  compact.addEventListener('change', resetHeader, { signal });
+  phoneLayout.addEventListener('change', resetHeader, { signal });
+  touchLayout.addEventListener('change', resetHeader, { signal });
+  window.addEventListener('pageshow', resetHeader, { signal });
 
   // Keep the current photo between two previews so native scroll snapping
   // can follow the finger, settle, and wrap at either end of the album.
@@ -113,8 +138,8 @@
       settleTimer = setTimeout(settleStrip, 100);
     }, { passive: true });
   }
-  phoneLayout.addEventListener('change', configureStrip);
-  touchLayout.addEventListener('change', configureStrip);
+  phoneLayout.addEventListener('change', configureStrip, { signal });
+  touchLayout.addEventListener('change', configureStrip, { signal });
 
   function openPhoto(photo) {
     if (overlay.open) return;
@@ -169,7 +194,7 @@
     setTimeout(() => {
       overlay.close();
       overlay.classList.remove('is-closing');
-      enlargedPhoto?.focus({ preventScroll: true });
+      if (!signal.aborted) enlargedPhoto?.focus({ preventScroll: true });
       enlargedPhoto = null;
       closing = false;
     }, reducedMotion.matches ? 0 : 550);
@@ -208,29 +233,6 @@
     closePhoto();
   });
 
-  function layout() {
-    const pairedAlbum = board.hasAttribute('data-final-pair');
-    const twoColumns = compact.matches || (pairedAlbum && phoneLayout.matches && touchLayout.matches);
-    const finalPair = pairedAlbum && !twoColumns;
-    const count = photos.length - (finalPair ? 2 : 0);
-    const rowCount = Math.ceil(count / (twoColumns ? 2 : 3));
-    const rows = [];
-    let offset = 0;
-    for (let i = 0; i < rowCount + Number(finalPair); i++) {
-      const size = i === rowCount ? 2 : Math.floor(count / rowCount) + (i < count % rowCount ? 1 : 0);
-      const row = document.createElement('div');
-      row.className = 'album-row';
-      photos.slice(offset, offset + size).forEach(photo => {
-        const img = photo.querySelector('img');
-        photo.style.setProperty('--ratio', Number(img.getAttribute('width')) / Number(img.getAttribute('height')));
-        row.append(photo);
-      });
-      offset += size;
-      rows.push(row);
-    }
-    board.replaceChildren(...rows);
-  }
-
   function showDetails() {
     const photo = hovered || tapped || focused;
     details.replaceChildren();
@@ -247,24 +249,24 @@
       if (event.pointerType === 'touch') return;
       hovered = photo;
       showDetails();
-    });
+    }, { signal });
     photo.addEventListener('pointerleave', () => {
       if (hovered === photo) hovered = null;
       showDetails();
-    });
+    }, { signal });
     photo.setAttribute('aria-haspopup', 'dialog');
     photo.setAttribute('aria-label', `Enlarge ${photo.dataset.name}, ${photo.dataset.date}`);
     photo.addEventListener('click', () => {
       tapped = photo;
       showDetails();
       openPhoto(photo);
-    });
+    }, { signal });
     // Keep keyboard access without making desktop mouse clicks pin details.
     photo.addEventListener('focus', () => {
       focused = photo.matches(':focus-visible') ? photo : null;
       showDetails();
-    });
-    photo.addEventListener('blur', () => { focused = null; showDetails(); });
+    }, { signal });
+    photo.addEventListener('blur', () => { focused = null; showDetails(); }, { signal });
   });
   document.addEventListener('pointerdown', event => {
     if (event.pointerType === 'touch' && !event.target.closest('.album-photo')) {
@@ -272,9 +274,10 @@
       focused = null;
       showDetails();
     }
-  });
-  compact.addEventListener('change', layout);
-  phoneLayout.addEventListener('change', layout);
-  touchLayout.addEventListener('change', layout);
-  layout();
-})();
+  }, { signal });
+  const layout = () => layoutAlbum(board);
+  compact.addEventListener('change', layout, { signal });
+  phoneLayout.addEventListener('change', layout, { signal });
+  touchLayout.addEventListener('change', layout, { signal });
+  if (!board.querySelector('.album-row')) layout();
+}
