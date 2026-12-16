@@ -1,11 +1,28 @@
 (() => {
-  if (window !== window.top) return;
+  if (window !== window.top) {
+    if (window.name === 'album-swipe-preview') {
+      document.documentElement.classList.add('swipe-preview');
+      window.frameElement?.classList.add('preview-ready');
+    }
+    return;
+  }
   const routes = ['/home/', '/FG/', '/KONICA/'];
   const index = routes.indexOf(location.pathname);
   if (index < 0) return;
   const phone = matchMedia('(hover: none) and (pointer: coarse) and (max-width: 600px), (hover: none) and (pointer: coarse) and (orientation: landscape) and (max-height: 600px)');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const root = document.documentElement;
+  const menu = document.querySelector('.camera-nav');
+  let underlineFrom;
+  let underlineTo;
+
+  function underlineBounds(page) {
+    const link = menu.children[Math.max(0, page - 1)];
+    const bounds = link.getBoundingClientRect();
+    const left = bounds.left - menu.getBoundingClientRect().left;
+    return page ? { left, width: bounds.width } : { left: left + bounds.width / 2, width: 0 };
+  }
+
   let start;
   let frame;
   let direction;
@@ -29,6 +46,11 @@
   function position(offset) {
     distance = offset;
     root.style.setProperty('--page-offset', offset + 'px');
+    const progress = Math.abs(offset) / root.clientWidth;
+    const left = underlineFrom.left + (underlineTo.left - underlineFrom.left) * progress;
+    const width = underlineFrom.width + (underlineTo.width - underlineFrom.width) * progress;
+    menu.style.setProperty('--line-x', left + 'px');
+    menu.style.setProperty('--line-width', width + 'px');
     frame.style.translate = (direction * root.clientWidth + offset) + 'px 0';
   }
 
@@ -73,6 +95,9 @@
       }
       suppressClick = true;
       frame = document.createElement('iframe');
+      underlineFrom = underlineBounds(index);
+      underlineTo = underlineBounds(index + direction);
+      frame.name = 'album-swipe-preview';
       frame.className = 'swipe-destination';
       frame.title = 'Destination preview';
       frame.tabIndex = -1;

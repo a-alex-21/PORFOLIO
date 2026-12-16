@@ -404,23 +404,54 @@ body.photo-open { overflow: hidden; }
   body > :is(header, nav, main, footer) { touch-action: pan-y pinch-zoom; }
 }
 html.page-dragging { overflow-x: clip; }
-.page-dragging body > :is(header, nav, main, footer) {
+.page-dragging body > :is(.album-nav, main, footer) {
   translate: var(--page-offset, 0px) 0;
   will-change: translate;
 }
 .swipe-destination {
   position: fixed;
   inset: 0;
-  z-index: 50;
+  z-index: 5;
+  visibility: hidden;
   width: 100%;
   height: 100%;
   border: 0;
   background: white;
   pointer-events: none;
 }
-.page-settling body > :is(header, nav, main, footer, .swipe-destination) {
+.page-settling body > :is(.album-nav, main, footer, .swipe-destination) {
   transition: translate 240ms cubic-bezier(.22, .61, .36, 1);
 }
 @media (prefers-reduced-motion: reduce) {
-  .page-settling body > :is(header, nav, main, footer, .swipe-destination) { transition: none; }
+  .page-settling body > :is(.album-nav, main, footer, .swipe-destination) { transition: none; }
+}
+
+.swipe-destination.preview-ready { visibility: visible; }
+.swipe-preview body > :is(header, .camera-nav) { visibility: hidden; }
+
+@media (hover: none) and (pointer: coarse) and (max-width: 600px),
+       (hover: none) and (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
+  .camera-nav a { position: relative; }
+  .camera-nav a[aria-current="page"] { text-decoration: none; }
+  .camera-nav a[aria-current="page"]::after,
+  .page-dragging .camera-nav::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    background: currentColor;
+    pointer-events: none;
+  }
+  .page-dragging .camera-nav a::after { visibility: hidden; }
+  .page-dragging .camera-nav::after {
+    width: var(--line-width);
+    transform: translateX(var(--line-x));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page-settling .camera-nav::after {
+    transition: transform 240ms cubic-bezier(.22, .61, .36, 1), width 240ms cubic-bezier(.22, .61, .36, 1);
+  }
 }
