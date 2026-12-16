@@ -13,6 +13,7 @@
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const root = document.documentElement;
   const menu = document.querySelector('.camera-nav');
+  const cameraLabel = document.querySelector('.camera-label');
   let underlineFrom;
   let underlineTo;
 
@@ -36,6 +37,7 @@
     clearTimeout(timer);
     root.classList.remove('page-dragging', 'page-settling');
     root.style.removeProperty('--page-offset');
+    cameraLabel?.removeAttribute('style');
     frame?.remove();
     frame = null;
     start = null;
@@ -47,6 +49,12 @@
     distance = offset;
     root.style.setProperty('--page-offset', offset + 'px');
     const progress = Math.abs(offset) / root.clientWidth;
+    if (cameraLabel && index + direction > 0 && !reducedMotion.matches) {
+      const widthFrom = cameraLabel.firstElementChild.textContent.length;
+      const widthTo = cameraLabel.lastElementChild.textContent.length;
+      cameraLabel.style.width = (widthFrom + (widthTo - widthFrom) * progress) + 'ch';
+      cameraLabel.style.setProperty('--morph', progress);
+    }
     const left = underlineFrom.left + (underlineTo.left - underlineFrom.left) * progress;
     const width = underlineFrom.width + (underlineTo.width - underlineFrom.width) * progress;
     menu.style.setProperty('--line-x', left + 'px');
