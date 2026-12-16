@@ -113,7 +113,7 @@
       frame.tabIndex = -1;
       frame.inert = true;
       frame.setAttribute('aria-hidden', 'true');
-      frame.src = routes[index + direction];
+      frame.src = routes[destination];
       document.body.append(frame);
       root.classList.add('page-dragging');
     }
